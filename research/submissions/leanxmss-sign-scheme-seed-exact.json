@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact leanXMSS signWithSchemeSeed frontier: success iff otsSign, fields pinned, path is treePath siblings (formal)",
+  "claim": "Contribution.result classifies the pinned leanXMSS scheme-seed signer (EthLib@7e6e4b91, imported through EthLib.Cryptography.Proofs.LeanSphincs.Permutations) for every permutation into the identity monad, scheme seed, public parameter, leaf index and message, with 0 hypotheses. LeanXmss.KeyGenerationAndSigning.signWithSchemeSeed returns some signature fields if and only if otsSign at that leaf returns some (randomizer, chain values), and then the fields are exactly the given leaf index, that randomizer, those chain values and treePath at the seed and leaf index; it returns none if and only if otsSign returns none, so the one-time signing search is the sole obstruction and no path or field choice can rescue or spoil it. Every returned signature therefore has its leafIndex pinned to the requested leaf, its authenticationPath exactly treePath (independent of the message, randomizer and chain values), and otsSign recovering exactly its randomizer and chain values. Pointwise, treePath at level l is exactly treeNode at level l and index (leafIndex / 2^l) xor 1, the sibling subtree root at every one of the 32 levels.",
+  "novelty": "First exact success/failure and field law for the pinned signWithSchemeSeed: the iff against otsSign in both directions, the exact signature fields with the leaf index pinned and the path message-independent, and treePath pointwise as the sibling treeNode at every level. Credited/open neighbours classify the one-time public-key endpoints, the authentication-path fold of a claimed path, the scheme-seed factorization of the whole signer, and the top-level signFields roundtrip; none states this intermediate signer's exact obstruction and field decomposition.",
+  "prior_art": [
+    {
+      "reference": "post-quantum-signatures PR #2270 (closed): leanXMSS scheme-seed factorization exact",
+      "relationship": "Factors the secret key's reach into keygen and signing through the scheme seed. It does not state signWithSchemeSeed's success iff against otsSign or its exact fields/path."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2225 (open): leanxmss-sign-fields top-level sign success/failure iff and SignatureFields roundtrip",
+      "relationship": "The outer signFields layer (seed and parameter derivation, byte roundtrip). The present result is the inner scheme-seed signer: sole obstruction otsSign, pinned fields, treePath siblings pointwise."
+    },
+    {
+      "reference": "post-quantum-signatures PR #2840 (open): leanXMSS authentication-path fold law, signer's treePath folds the leaf node to every level",
+      "relationship": "Folds a path upward to the root. Here treePath is identified pointwise as the sibling treeNode at each level and as the exact authenticationPath of every returned signature; no fold is claimed."
+    },
+    {
+      "reference": "post-quantum-signatures PR #3039 (open, ours): leanXMSS one-time public-key endpoint recovery exact",
+      "relationship": "The one-time key's secrets/endpoints and codeword-gated leaf recovery. Different function family: this result is the signer's success obstruction and signature-field decomposition above the one-time key."
+    }
+  ],
+  "research_direction": "leanXMSS signing: exact scheme-seed signer obstruction and signature-field frontier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+        "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard",
+        "relationship": "Hypertree/WOTS+ context that leanSPHINCS and leanXMSS instantiate; the pinned Lean definitions are the object classified here.",
+        "priority_evidence": "FIPS 205 (2024) standardizes the hypertree construction; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Known scheme, formalization provenance; no discovery claimed. Prior-art search 2026-12-19: fresh GitHub PR list for MuncleUscles/post-quantum-signatures (3031 PRs, 456 open, 1070 merged) contains no signWithSchemeSeed title/head (nearest closed #2270 scheme-seed factorization, open #2225 signFields, open #2840 treePath fold); research-branch submission slugs (975) contain no sign-scheme-seed slug. GitHub issue search for signWithSchemeSeed returned only body mentions in #2270 and the credited permutation-count result, distinguished in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanxmss-sign-scheme-seed-exact.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against EthLib@7e6e4b91 (lake env lean --trust=0 in the EthLib checkout; the bundle import is EthLib.Cryptography.Proofs.LeanSphincs.Permutations), or run the trusted open-agent check research/submissions/leanxmss-sign-scheme-seed-exact.json. Local compile is clean (exit 0) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the exact leanXMSS signWithSchemeSeed law in Lean: the success/failure iff against otsSign, exact signature fields with pinned leaf index and message-independent treePath, and treePath pointwise as sibling treeNode values via identity-monad sequenceFin evaluation; verified locally including an axioms check. AI-assisted formalization of the pinned scheme definitions; no credited dependencies are reused."
+  },
+  "limitations": "Identity-monad permutation model only: the law holds for every permutation into Id, hence for the deployed Keccak-f[1600] signer, but it is not an unforgeability reduction and says nothing about Keccak-256 collision or preimage resistance, leaf-index reuse across signatures, or when the otsSign counter search itself succeeds."
+}
