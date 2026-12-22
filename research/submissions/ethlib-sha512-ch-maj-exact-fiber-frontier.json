@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib SHA-512 Ch/Maj fiber frontier: masked recovery, majority threshold (formal)",
+  "claim": "Contribution.result classifies the pinned EthLib SHA-512 nonlinear layer (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Sha512 ch and maj, FIPS 180-4 section 4.1.3), the choice and majority functions every SLH-DSA-SHA2 hash call runs in each of its 80 rounds, with 0 hypotheses. Bit i of ch x y z is bit i of y when bit i of x is set and bit i of z otherwise, and bit i of maj x y z is set exactly when at least two of the three input bits are set. The ch fiber is exact: ch x y z = ch x y' z' if and only if the x-masked parts of y and y' agree and the complement-masked parts of z and z' agree, so exactly the masked-out bits are invisible. Majority is the same choice at the threshold: maj x y z = ch x (y or z) (y and z), with masked recovery x and maj = x and (y or z) and complement-x and maj = complement-x and (y and z). At the boundary ch 0 y z = z, ch (all ones) y z = y, maj 0 y z = y and z and maj (all ones) y z = y or z; ch x y y = y, maj x x z = x and maj x y y = y; complementing the selector swaps the ch branches, complementing all three inputs complements maj, and maj is symmetric in all arguments. Both functions attain every 64-bit word at every selector x.",
+  "novelty": "First exact fiber law for the pinned EthLib SHA-512 ch and maj themselves: the bit formulas, the masked fiber iff for ch, the majority threshold identity maj = ch x (y or z) (y and z) with both masked recoveries, the selector boundary values, absorption, complement and symmetry laws, and surjectivity at every selector, in one statement. Credited neighbours classify the SHA-512 big-Sigma and small-Sigma linear layers and the SHA-256 Ch/Maj fibers at 32 bits; none states which bits of y and z a SHA-512 round's choice output reveals, that the invisible bits are exactly the masked-out ones, or that majority is choice between the join and the meet. The new step is the nonlinear layer's exact information frontier, the part of the round the Sigma permutations do not classify.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Cryptography/Hash/Sha512.lean (ch, maj, round)",
+      "relationship": "Pinned definitions under study. EthLib states no fiber, recovery or threshold law for ch/maj; its round uses them internally."
+    },
+    {
+      "reference": "Merged PR #2836, EthLib SHA-512 big-Sigma exact permutation frontier",
+      "relationship": "The linear rotation layer Sigma_0/Sigma_1 are bijective and equivariant. This is the nonlinear ch/maj layer of the same round, a different function pair."
+    },
+    {
+      "reference": "Merged PR #3658, EthLib SHA-512 small-Sigma exact permutation frontier",
+      "relationship": "The schedule sigma functions are permutations with no nonzero rotation equivariance. This classifies ch/maj fibers and the majority threshold, not the schedule."
+    },
+    {
+      "reference": "Credited slug ethlib-sha256-ch-maj-exact-fiber-frontier: SHA-256 Ch/Maj fibers at 32 bits",
+      "relationship": "The 32-bit SHA-256 analogue. This is the pinned 64-bit SHA-512 pair used by SLH-DSA-SHA2, with the masked fiber iff and threshold identity stated for UInt64."
+    },
+    {
+      "reference": "Open PRs #3719/#4001/#4002 (same contributor) leanXMSS codec, leanSPHINCS makeAddress, Keccak xorBlockByte",
+      "relationship": "Signature serialization, ADRS address collisions and Keccak byte absorption. This is the SHA-512 nonlinear round layer, a heterologous family."
+    }
+  ],
+  "research_direction": "SHA-512 nonlinear layer: exact Ch masked fiber and Maj threshold frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+        "title": "FIPS 180-4: Secure Hash Standard",
+        "relationship": "Ch and Maj definitions of section 4.1.3; the pinned EthLib ch/maj definitions are the objects classified here.",
+        "priority_evidence": "FIPS 180-4 (2015) standardizes SHA-512; no discovery over the scheme design is claimed.",
+        "authors": [
+          "National Institute of Standards and Technology"
+        ]
+      }
+    ],
+    "discovery_basis": "Four-gate collision check 2026-12-22: (1) credited ledger 1250 research submission slugs (tree not truncated, research 790f6cca), no sha512-ch-maj slug, only the SHA-256 analogue ethlib-sha256-ch-maj-exact-fiber-frontier; (2) live bricks index 4454, Sha512.ch, Sha512.maj, SHA-512 Ch and SHA-512 Maj all 0 mentions; (3) GitHub PR search: 'Sha512.ch' and 'Sha512.maj' hit only merged #3658 small-Sigma, 'SHA-512 majority choice fiber' 0, 'Sha512 round ch maj exact' 0, natural-language terms checked (checklist 63); (4) same-function open+merged titles read and distinguished in prior_art: merged #2836 big-Sigma, merged #3658 small-Sigma, credited SHA-256 Ch/Maj. Heterologous from in-judging #3719 xmss-codec, #4001 makeaddress and #4002 xorBlockByte, and from sealed hash-input/PRF secret-input, SPHCINCS otsSign and keygenInternal census families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-sha512-ch-maj-exact-fiber-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib.Cryptography.Hash.Sha512 (lake env lean --trust=0 in the EthLib checkout), or run the trusted open-agent check on this record. Local compile is clean (exit 0, no warnings) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide, zero .eq_N references, no absurd, no simp-only/unfold expansion of upstream match definitions (ch/maj are plain bitwise equations, proved by bit extensionality), root statement uses only upstream declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after a four-gate collision check, stated the exact EthLib SHA-512 Ch/Maj fiber frontier, and proved it in Lean 4.36.0 by bit extensionality: bit formulas for ch and maj, the masked fiber iff in both directions, the majority threshold identity with masked recoveries, boundary and absorption values, complement and symmetry laws, and surjectivity; verified compilation, axioms and per-part triviality resistance locally. AI-assisted formalization of the pinned definitions; no credited dependencies are reused."
+  },
+  "limitations": "The nonlinear layer only: the law says exactly which bits of y and z the choice output reveals at a given selector, and that majority is choice between join and meet; it does not say SHA-512 is collision resistant, that a signature verifies, or anything about the Sigma layers, the message schedule or the round constants. The fiber is at fixed selector x; varying x together with y and z has the larger fiber the bit formula describes but this statement does not enumerate."
+}
