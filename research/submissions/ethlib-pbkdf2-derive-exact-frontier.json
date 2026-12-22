@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Exact EthLib PBKDF2 derive frontier: first-failure taxonomy, length prefix (formal)",
+  "claim": "Contribution.result classifies the pinned EthLib PBKDF2 derivation (EthLib@7e6e4b91, EthLib.Cryptography.Hash.Pbkdf2 derive, iterate and block over a generic Hmac.HashFunction, RFC 8018 section 5.2), the key derivation that expands a password and salt into seed material for hash-based signature keys, with 0 hypotheses. The four guards fire in exact precedence order: derive is error zeroIterations if and only if the iteration count is 0, error emptyOutput if and only if iterations are positive and the length is 0, error outputTooLong if and only if both are positive and the length exceeds maxLength digestSize = (2^32-1) times the digest size, and error inputTooLong if and only if those pass and the password or the block-size-plus-salt-plus-index input reaches the hash input bound; success holds exactly when all four guards pass. Two successful derivations at lengths l1 at most l2 have outputs of exactly those sizes and the shorter output is the prefix of the longer, so requesting more key material never changes earlier bytes. The iterate accumulator law is exact: iterate over any count with any accumulator is that accumulator XORed with the same iterate from the zero accumulator, and block at 0 iterations equals block at 1 iteration. At the cap the block count (length + digestSize - 1) / digestSize is at most 2^32 - 1, so the UInt32 block indices never wrap and distinct indices in range stay distinct.",
+  "novelty": "First exact frontier for the pinned EthLib PBKdf2.derive itself: the complete first-failure taxonomy of its four guards in precedence order, the success condition as their exact negation, output size and the length-prefix law across different requested lengths, the iterate accumulator XOR law with the 0-iteration block aliasing, and the block-count cap that keeps UInt32 indices from wrapping, in one statement. Credited and closed neighbours give the HMAC blockKey fiber, the HKDF expand admission frontier and the ERC-2335 keystore KDF admission; none states which PBKDF2 guard fires first when several inputs are bad at once, that a longer derivation extends a shorter one byte for byte, or that the maxLength cap is exactly what keeps the four-byte block index injective. The new step is the derivation's exact admission and extension frontier, what a signer deriving seed material can rely on before any block is computed.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@7e6e4b91 EthLib/Cryptography/Hash/Pbkdf2.lean (derive, iterate, block, maxLength)",
+      "relationship": "Pinned definitions under study. EthLib states no admission taxonomy, prefix law or index-cap law for derive; the guards are only in the definition."
+    },
+    {
+      "reference": "Open PR #4018, EthLib HMAC IPAD/OPAD separation, xorPad involution, blockKey size/injectivity frontier",
+      "relationship": "The PRF's key normalization inside one HMAC call. This is the PBKDF2 layer above it: guard precedence, length prefix and block-index cap across the whole derivation."
+    },
+    {
+      "reference": "Open PR #4015, EthLib HKDF RFC 5869 acceptance iff and expandBlocks size conservation",
+      "relationship": "HKDF-Expand admission and size. This is PBKDF2's four-guard first-failure order, its length-prefix law and its UInt32 index cap, a different KDF."
+    },
+    {
+      "reference": "Closed PR #3528, EthLib ERC-2335 keystore exact: KDF admission antitone in password size, first-failure taxonomy",
+      "relationship": "The keystore wrapper's admission over scrypt/PBKDF2 parameters. This classifies Pbkdf2.derive itself for a generic hash function, including the prefix law the wrapper does not state."
+    },
+    {
+      "reference": "Open PRs #4001/#4002/#4028 (same contributor) leanSPHINCS makeAddress, Keccak xorBlockByte, Keccak laneAt window; reserve ethlib-sha512-ch-maj-exact-fiber-frontier",
+      "relationship": "ADRS address collisions, Keccak byte absorption and lane read, SHA-512 nonlinear layer. This is PBKDF2 key derivation, a heterologous family."
+    }
+  ],
+  "research_direction": "PBKDF2 key derivation: exact guard precedence, length-prefix and block-index cap frontier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc8018#section-5.2",
+        "title": "RFC 8018: PKCS #5: Password-Based Cryptography Specification Version 2.1",
+        "relationship": "PBKDF2 definition of section 5.2; the pinned EthLib derive definition is the object classified here.",
+        "priority_evidence": "RFC 8018 (2017) standardizes PBKDF2; no discovery over the scheme design is claimed.",
+        "authors": [
+          "K. Moriarty (editor)"
+        ]
+      }
+    ],
+    "discovery_basis": "Four-gate collision check 2026-12-22: (1) credited ledger 1272 research submission slugs (tree not truncated, research f17fbc08), no pbkdf2 slug; (2) live bricks index 4535, Pbkdf2.derive and PBKDF2 0 mentions; (3) GitHub PR search: 'PBKDF2 derive admission exact' hit only closed #3528 ERC-2335 keystore wrapper, natural-language terms checked (checklist 63); (4) same-function open+merged titles read and distinguished in prior_art: open #4018 HMAC blockKey, open #4015 HKDF expand, closed #3528 keystore. Rejected this round as covered by open competitors: HMAC blockKey/xorPad (#4018), HKDF expand (#4015), SHA-256 big/small Sigma (#4017/#4014), Keccak padding (closed #3137/#3143). Heterologous from in-judging #4001 makeaddress, #4002 xorBlockByte, #4028 laneAt and the sha512-ch-maj reserve, and from sealed hash-input/PRF secret-input, SPHINCS otsSign and keygenInternal census families."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pbkdf2-derive-exact-frontier.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against the pinned EthLib.Cryptography.Hash.Pbkdf2 (lake env lean --trust=0 in the EthLib checkout), or run the trusted open-agent check on this record. Local compile is clean (exit 0, no warnings) and #print axioms Contribution.result reports only propext, Classical.choice, Quot.sound. No sorry/native_decide/bv_decide, zero .eq_N references, no absurd, no simp-only/unfold expansion of upstream match definitions (iterate and blocks are stepped by own rfl equations in Contribution), root statement uses only upstream declarations and no vector index notation."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after a four-gate collision check, stated the exact EthLib PBKDF2 derive frontier, and proved it in Lean 4.36.0: the four-guard first-failure taxonomy by guard case split, output size and the length-prefix law by block-count induction and extract composition, the iterate accumulator XOR law by induction, the 0-iteration block aliasing, and the block-count cap with UInt32 index injectivity; verified compilation, axioms and per-part triviality resistance locally. AI-assisted formalization of the pinned definitions; no credited dependencies are reused."
+  },
+  "limitations": "Admission and extension only: the law says exactly which guard fires, that success is their joint negation, and that longer outputs extend shorter ones; it does not say PBKDF2 output is pseudorandom, that a derived seed makes a signature unforgeable, or anything about timing. The hash function is generic: for a degenerate digest size the maxLength cap admits no positive length, which the taxonomy states exactly rather than excluding."
+}
